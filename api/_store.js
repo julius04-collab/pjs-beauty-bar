@@ -1,10 +1,11 @@
 // Shared helpers for the PJs' Beauty Bar API (files starting with _ are not routes on Vercel).
-// Products are stored as one JSON file in Vercel Blob. Every save writes a NEW file with a
+// Products and Customer Care text are each stored as one JSON file in Vercel Blob. Every save writes a NEW file with a
 // unique URL, so visitors never see a stale cached copy; older copies are cleaned up.
 import { put, list, del } from '@vercel/blob';
 
 export const CATEGORIES = ['adornment', 'beads', 'fragrance', 'lounge', 'intimates'];
-const PREFIX = 'data/products-';
+const PRODUCTS = 'data/products-';
+const CONTENT = 'data/content-';
 const KEEP = 5;
 
 export const hasStorage = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
@@ -15,30 +16,35 @@ export const isAuthed = (req) => {
   return !key || req.headers['x-admin-key'] === key;
 };
 
-async function sortedSnapshots() {
-  const { blobs } = await list({ prefix: PREFIX, limit: 1000 });
+async function sortedSnapshots(prefix) {
+  const { blobs } = await list({ prefix, limit: 1000 });
   return blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
 }
 
-export async function readProducts() {
-  const snaps = await sortedSnapshots();
+async function readJSON(prefix) {
+  const snaps = await sortedSnapshots(prefix);
   if (!snaps.length) return null;
   const r = await fetch(snaps[0].url, { cache: 'no-store' });
-  if (!r.ok) throw new Error('Could not read products');
+  if (!r.ok) throw new Error('Could not read saved data');
   return r.json();
 }
 
-export async function writeProducts(products) {
-  await put(`${PREFIX}${Date.now()}.json`, JSON.stringify(products), {
+async function writeJSON(prefix, data) {
+  await put(`${prefix}${Date.now()}.json`, JSON.stringify(data), {
     access: 'public',
     contentType: 'application/json',
     addRandomSuffix: true,
     cacheControlMaxAge: 60,
   });
-  const old = (await sortedSnapshots()).slice(KEEP).map((b) => b.url);
+  const old = (await sortedSnapshots(prefix)).slice(KEEP).map((b) => b.url);
   if (old.length) await del(old);
-  return products;
+  return data;
 }
+
+export const readProducts = () => readJSON(PRODUCTS);
+export const writeProducts = (products) => writeJSON(PRODUCTS, products);
+export const readContent = () => readJSON(CONTENT);
+export const writeContent = (content) => writeJSON(CONTENT, content);
 
 export const isBlobUrl = (u) => typeof u === 'string' && /\.blob\.vercel-storage\.com\//.test(u);
 
@@ -72,4 +78,27 @@ export function cleanProduct(p) {
 export function send(res, status, body, cache = 'no-store') {
   res.setHeader('Cache-Control', cache);
   res.status(status).json(body);
+}
+
+// Clean the Customer Care content coming from the admin.
+const clip = (v, n) => String(v ?? '').slice(0, n);
+export const CARE_IDS = ['how-to-order', 'payment', 'delivery', 'returns', 'size-guide', 'product-care', 'faq', 'contact'];
+export function cleanContent(c) {
+  const sections = (Array.isArray(c?.sections) ? c.sections : [])
+    .filter((x) => CARE_IDS.includes(x?.id))
+    .map((x) => ({ id: x.id, title: clip(x.title, 80).trim() || x.id, summary: clip(x.summary, 200), body: clip(x.body, 12000) }));
+  if (!sections.length) throw new Error('Nothing to save');
+  const faq = (Array.isArray(c?.faq) ? c.faq : [])
+    .map((f) => ({ q: clip(f?.q, 300).trim(), a: clip(f?.a, 3000).trim() }))
+    .filter((f) => f.q && f.a)
+    .slice(0, 60);
+  const k = c?.contact || {};
+  const contact = {
+    whatsapp: clip(k.whatsapp, 20).replace(/[^\d+]/g, ''),
+    instagram: clip(k.instagram, 60).replace(/^@/, '').trim(),
+    email: clip(k.email, 120).trim(),
+    hours: clip(k.hours, 300),
+    location: clip(k.location, 300),
+  };
+  return { sections, faq, contact, updatedAt: Date.now() };
 }

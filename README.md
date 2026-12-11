@@ -7,11 +7,15 @@ Website for PJs' Beauty Bar (Everyday Elegance). Customers browse products and o
 | Path | What it is |
 | --- | --- |
 | `index.html` | The homepage (hero, categories, product rows, gifts, contact) |
-| `admin/index.html` | The product manager, opened at `yourdomain.com/admin` |
+| `admin/index.html` | The manager for products and Customer Care, opened at `yourdomain.com/admin` |
+| `help/index.html` | Customer Care page at `yourdomain.com/help` (ordering, payment, delivery, returns, sizes, care, FAQs, contact) |
 | `api/products.js` | Reads and saves the product list |
 | `api/upload.js` | Uploads product photos |
+| `api/content.js` | Reads and saves the Customer Care text and contact details |
 | `api/_store.js` | Shared storage helpers (Vercel Blob) |
 | `products-seed.js` | Starter products, shown until the admin saves real data |
+| `content-seed.js` | Starter Customer Care text, shown until the admin saves her own |
+| `care-render.js` | Turns the Customer Care text into formatted HTML |
 | `img/` | Starter product photos |
 
 ## Deploy on Vercel (one time)
@@ -30,6 +34,12 @@ Until step 2 is done, the homepage shows the starter products and `/admin` runs 
 - **Reorder:** pick a category, then use the up/down arrows. The site shows products in that order.
 - Prices are in naira. An empty price shows "Price on request" on the site.
 - Changes show on the homepage within about 15 seconds.
+
+## Customer Care
+
+In `/admin`, open the **Customer Care** tab. Each of the 8 topics can be edited: title, short description and the full text. FAQs are added and removed as question/answer pairs. **Contact Us** holds the WhatsApp number (used by every Order and Chat button on the site), Instagram, email, opening hours and location.
+
+Formatting in the text box: an empty line starts a new paragraph, `- ` starts a bullet point, `## ` makes a small heading, and `**word**` makes it bold. The Preview button shows how it will look.
 
 ## Optional passcode
 

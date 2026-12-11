@@ -112,6 +112,34 @@ input:focus{border-color:var(--ink);outline:none}
 .toggle[aria-checked=true]::after{transform:translateX(22px)}
 .err{color:var(--red);font-size:13.5px;min-height:1em}
 
+
+/* tabs + customer care */
+.tabs{display:flex;gap:4px;padding-top:2px}
+.tabs button{flex:1;max-width:200px;min-height:44px;border:0;background:none;font-weight:500;font-size:15px;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+body.care .pills,body.care .fab{display:none}
+.care-item{grid-template-columns:minmax(0,1fr) auto}
+.care-item .nm{-webkit-line-clamp:1}
+.care-item .sm{font-size:13px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.summary a{color:var(--ink)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:400 15.5px/1.6 Poppins,system-ui,sans-serif;resize:vertical;background:#fff;min-height:240px}
+textarea:focus{border-color:var(--ink);outline:none}
+.tb-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.seg{display:flex;background:var(--bg2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;min-height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.preview{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:240px;font-weight:400;font-size:15px}
+.prose h3{font-size:16px;margin:16px 0 6px}.prose p{margin:0 0 10px}.prose ul{margin:0 0 10px;padding-left:20px}.prose>:first-child{margin-top:0}
+.tips{font-weight:400;font-size:13.5px;color:var(--mute)}
+.tips summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.tips ul{margin:4px 0 0;padding-left:18px}
+.tips code{background:var(--bg2);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.faqed{display:grid;gap:10px;margin:10px 0 12px}
+.faq-row{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;background:#fff}
+.faq-row .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);font-weight:500}
+.faq-row textarea{min-height:80px}
+.faq-row .rm{border:0;background:none;color:var(--red);font-size:13px;font-weight:500;min-height:36px;padding:0 6px}
+
 /* small dialogs + toast */
 .mini{width:min(380px,calc(100% - 32px));border-radius:20px;height:auto}
 @media(max-width:600px){.mini{height:auto;margin:auto;border-radius:20px}}
@@ -136,13 +164,24 @@ input:focus{border-color:var(--ink);outline:none}
     <a class="link" href="../" target="_blank" rel="noopener">View site
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
   </div>
+  <div class="wrap tabs" role="tablist" aria-label="Admin sections">
+    <button role="tab" data-tab="products" aria-selected="true">Products</button>
+    <button role="tab" data-tab="care" aria-selected="false">Customer Care</button>
+  </div>
   <div class="pills" id="pills" role="toolbar" aria-label="Filter by category"></div>
 </header>
 
 <main class="wrap">
   <div id="notice"></div>
-  <div class="summary"><div><h1 id="title">All products</h1><p id="count">Loading…</p></div></div>
-  <ul class="list" id="list"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
+  <section id="prodView">
+    <div class="summary"><div><h1 id="title">All products</h1><p id="count">Loading…</p></div></div>
+    <ul class="list" id="list"><li class="skel"></li><li class="skel"></li><li class="skel"></li></ul>
+  </section>
+  <section id="careView" hidden>
+    <div class="summary"><div><h1>Customer Care</h1><p>The information on your <a href="../help/" target="_blank" rel="noopener">Customer Care page</a>. Tap a topic to edit it.</p></div></div>
+    <div id="careNote"></div>
+    <ul class="list" id="careList"></ul>
+  </section>
 </main>
 
 <button class="btn fab" id="add" hidden>
@@ -176,6 +215,44 @@ input:focus{border-color:var(--ink);outline:none}
   </form>
 </dialog>
 
+<dialog id="careEd" aria-labelledby="ceTitle">
+  <form class="sheet" id="careForm" novalidate>
+    <div class="sh-head">
+      <h2 id="ceTitle">Edit topic</h2>
+      <button type="button" class="ib" id="ceClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sh-body">
+      <label class="f">Topic title<input type="text" id="ceName" maxlength="80"></label>
+      <label class="f">Short description <span class="hint">One line shown under the title</span><input type="text" id="ceSum" maxlength="200"></label>
+      <div class="f" style="display:grid;gap:6px;font-size:14px;font-weight:500">
+        <div class="tb-row"><span>Information</span>
+          <div class="seg" role="tablist"><button type="button" id="ceWrite" aria-pressed="true">Write</button><button type="button" id="cePrev" aria-pressed="false">Preview</button></div></div>
+        <textarea id="ceBody" rows="14" maxlength="12000"></textarea>
+        <div id="ceShow" class="preview prose" hidden></div>
+        <details class="tips"><summary>Formatting tips</summary>
+          <ul><li>Leave an empty line to start a new paragraph.</li><li>Start a line with <code>- </code> to make a bullet point.</li><li>Start a line with <code>## </code> for a small heading.</li><li>Put <code>**two stars**</code> around words to make them bold.</li></ul></details>
+      </div>
+      <div id="ceFaq" hidden>
+        <div class="tb-row" style="font-size:14px;font-weight:500"><span>Questions &amp; answers</span><span class="hint" id="faqCount"></span></div>
+        <div id="faqList" class="faqed"></div>
+        <button type="button" class="btn ghost" id="faqAdd" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add a question</button>
+      </div>
+      <div id="ceContact" hidden style="display:grid;gap:14px">
+        <label class="f">WhatsApp number <span class="hint">Used for every Order and Chat button on the website</span><input type="text" id="ctWa" inputmode="tel" placeholder="e.g. 08132581452"></label>
+        <label class="f">Instagram handle<input type="text" id="ctIg" placeholder="e.g. pjs_beauty_bar"></label>
+        <label class="f">Email <span class="hint">Optional</span><input type="text" id="ctEm" inputmode="email" placeholder="e.g. hello@pjsbeautybar.com"></label>
+        <label class="f">Opening hours <span class="hint">Optional</span><input type="text" id="ctHr" placeholder="e.g. Monday to Saturday, 9am to 7pm"></label>
+        <label class="f">Location <span class="hint">Optional</span><input type="text" id="ctLo" placeholder="e.g. Ibadan, Oyo State"></label>
+      </div>
+      <p class="err" id="ceErr" role="alert"></p>
+    </div>
+    <div class="sh-foot">
+      <button type="button" class="btn ghost" id="ceCancel">Cancel</button>
+      <button type="submit" class="btn" id="ceSave">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="keyDlg" class="mini" aria-labelledby="keyTitle">
   <form class="sheet" id="keyForm">
     <div class="sh-body">
@@ -190,6 +267,8 @@ input:focus{border-color:var(--ink);outline:none}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../products-seed.js"></script>
+<script src="../content-seed.js"></script>
+<script src="../care-render.js"></script>
 <script>
 {
 const CATS=[['adornment','Adornment'],['beads','Waist beads'],['fragrance','Fragrance'],['lounge','Home & Lounge'],['intimates','Intimates']];
@@ -367,6 +446,80 @@ $('list').addEventListener('click',e=>{
 $('add').onclick=()=>openEditor(null);
 
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+
+/* ---------- customer care ---------- */
+const SEEDC=window.PJS_CONTENT_SEED;
+let content=null,contentSaved=false,careId=null,faqDraft=[];
+const mergeC=saved=>{
+  if(!saved||!Array.isArray(saved.sections))return structuredClone(SEEDC);
+  const by=Object.fromEntries(saved.sections.map(x=>[x.id,x]));
+  return {sections:SEEDC.sections.map(x=>({...x,...(by[x.id]||{})})),faq:Array.isArray(saved.faq)?saved.faq:structuredClone(SEEDC.faq),contact:{...SEEDC.contact,...(saved.contact||{})},updatedAt:saved.updatedAt};
+};
+async function loadContent(){
+  if(content)return;
+  if(mode==='demo'){let d=null;try{d=JSON.parse(store.get('pjs_demo_content'))}catch{}contentSaved=!!d;content=mergeC(d);return}
+  try{const d=await call('content?fresh='+Date.now());contentSaved=!!d.content;content=mergeC(d.content)}
+  catch(e){content=mergeC(null);toast(e.message,true)}
+}
+async function saveContent(next){
+  if(mode==='demo'){if(!store.set('pjs_demo_content',JSON.stringify(next)))throw new Error('Could not save on this device');content=next;contentSaved=true;return}
+  const d=await call('content',{content:next});content=mergeC(d.content);contentSaved=true;
+}
+function renderCare(){
+  $('careNote').innerHTML=contentSaved?'':`<div class="banner demo" style="margin:0 0 12px"><b>Starter text</b>This is sample wording we wrote to get you started. Open each topic, check it matches how you work (delivery, payment, returns), and tap Save.</div>`;
+  $('careList').innerHTML=content.sections.map(x=>{
+    const extra=x.id==='faq'?`${content.faq.length} question${content.faq.length===1?'':'s'}`:x.id==='contact'?'Phone, Instagram, email, hours':'';
+    return `<li class="item care-item" data-id="${x.id}"><div><div class="nm">${esc(x.title)}</div><div class="sm">${esc(extra||x.summary)}</div></div><div class="acts"><button class="edit" data-edit>Edit</button></div></li>`}).join('');
+}
+function faqRows(){
+  $('faqCount').textContent=faqDraft.length+' total';
+  $('faqList').innerHTML=faqDraft.map((f,i)=>`<div class="faq-row" data-i="${i}">
+    <div class="top"><span>Question ${i+1}</span><button type="button" class="rm" data-rm>Remove</button></div>
+    <input type="text" data-k="q" value="${esc(f.q)}" placeholder="Question" maxlength="300">
+    <textarea data-k="a" placeholder="Answer" maxlength="3000">${esc(f.a)}</textarea></div>`).join('');
+}
+function setPreview(on){
+  $('ceWrite').setAttribute('aria-pressed',String(!on));$('cePrev').setAttribute('aria-pressed',String(on));
+  $('ceBody').hidden=on;$('ceShow').hidden=!on;
+  if(on)$('ceShow').innerHTML=PJS_RENDER($('ceBody').value)||'<p class="hint">Nothing written yet.</p>';
+}
+function openCare(id){
+  careId=id;const x=content.sections.find(s=>s.id===id);
+  $('ceTitle').textContent='Edit: '+x.title;
+  $('ceName').value=x.title;$('ceSum').value=x.summary||'';$('ceBody').value=x.body||'';setPreview(false);
+  $('ceFaq').hidden=id!=='faq';$('ceContact').hidden=id!=='contact';$('ceContact').style.display=id==='contact'?'grid':'none';
+  if(id==='faq'){faqDraft=structuredClone(content.faq);faqRows()}
+  if(id==='contact'){const k=content.contact||{};$('ctWa').value=k.whatsapp||'';$('ctIg').value=k.instagram?'@'+k.instagram:'';$('ctEm').value=k.email||'';$('ctHr').value=k.hours||'';$('ctLo').value=k.location||''}
+  $('ceErr').textContent='';$('ceSave').disabled=false;$('ceSave').textContent='Save changes';
+  $('careEd').showModal();
+}
+const normWa=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0')&&d.length===11)d='234'+d.slice(1);return d};
+$('ceWrite').onclick=()=>setPreview(false);$('cePrev').onclick=()=>setPreview(true);
+$('faqList').addEventListener('input',e=>{const r=e.target.closest('.faq-row');if(r&&e.target.dataset.k)faqDraft[+r.dataset.i][e.target.dataset.k]=e.target.value});
+$('faqList').addEventListener('click',e=>{if(!e.target.closest('[data-rm]'))return;faqDraft.splice(+e.target.closest('.faq-row').dataset.i,1);faqRows()});
+$('faqAdd').onclick=()=>{faqDraft.push({q:'',a:''});faqRows();const rows=$('faqList').querySelectorAll('.faq-row');rows[rows.length-1].querySelector('input').focus()};
+$('ceClose').onclick=$('ceCancel').onclick=()=>$('careEd').close();
+$('careForm').addEventListener('submit',async e=>{
+  e.preventDefault();const err=m=>{$('ceErr').textContent=m};
+  const title=$('ceName').value.trim();if(!title)return err('Please enter a title.');
+  const next=structuredClone(content);
+  Object.assign(next.sections.find(s=>s.id===careId),{title,summary:$('ceSum').value.trim(),body:$('ceBody').value});
+  if(careId==='faq'){const f=faqDraft.map(x=>({q:x.q.trim(),a:x.a.trim()}));if(f.some(x=>!x.q!==!x.a))return err('Each question needs an answer (or remove it).');next.faq=f.filter(x=>x.q)}
+  if(careId==='contact'){const w=normWa($('ctWa').value);if(w.length<10)return err('Please enter a valid WhatsApp number.');
+    next.contact={whatsapp:w,instagram:$('ctIg').value.trim().replace(/^@/,''),email:$('ctEm').value.trim(),hours:$('ctHr').value.trim(),location:$('ctLo').value.trim()}}
+  const b=$('ceSave');b.disabled=true;b.innerHTML='<span class="spin"></span>Saving…';
+  try{await saveContent(next);$('careEd').close();renderCare();toast('Saved. Live on the website shortly.')}
+  catch(ex){err(ex.message);b.disabled=false;b.textContent='Save changes'}
+});
+$('careList').addEventListener('click',e=>{const li=e.target.closest('.care-item');if(li)openCare(li.dataset.id)});
+document.querySelector('.tabs').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;const care=b.dataset.tab==='care';
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+  document.body.classList.toggle('care',care);$('prodView').hidden=care;$('careView').hidden=!care;
+  if(care){if(!content){$('careList').innerHTML='<li class="skel"></li><li class="skel"></li>';await loadContent()}renderCare()}
+  scrollTo({top:0});
+});
 
 /* ---------- start ---------- */
 (async()=>{

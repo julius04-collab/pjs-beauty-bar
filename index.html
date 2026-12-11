@@ -259,7 +259,7 @@ button.view{background:none;border:0;border-bottom:1px solid var(--ink);font-fam
 
 /* footer */
 footer{background:var(--bg2);padding:clamp(56px,7vw,96px) 0 28px}
-.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:40px}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:36px}
 .foot h2 em{font-style:normal;color:var(--gold)}
 .foot h5{font:500 13px Poppins;color:var(--mute);margin:0 0 12px}
 .foot ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
@@ -382,8 +382,8 @@ footer{background:var(--bg2);padding:clamp(56px,7vw,96px) 0 28px}
 
 <section class="band">
   <div class="wrap">
-    <h2 class="rv">How ordering works</h2>
-    <div class="steps">
+    <div class="head"><h2 class="rv">How ordering works</h2><a class="view rv d1" href="help/#how-to-order">Payment, delivery &amp; returns <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+    <div class="steps" style="margin-top:8px">
       <div class="step rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><b>Browse</b><p>Pick a category and find the pieces you love.</p></div>
       <div class="step rv d1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/></svg><b>Tap to order</b><p>Each item opens WhatsApp with its name already in the message.</p></div>
       <div class="step rv d2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12l5 5L20 6"/></svg><b>Confirm &amp; receive</b><p>Agree size, colour and delivery with PJs' directly.</p></div>
@@ -400,7 +400,8 @@ footer{background:var(--bg2);padding:clamp(56px,7vw,96px) 0 28px}
         <div class="ctas rv d1"><a class="btn solid" data-wa="Hi PJs' Beauty Bar, I'd like to place an order." href="#">Order on WhatsApp</a></div>
       </div>
       <div class="rv d1"><h5>Collections</h5><ul><li><a href="#adornment">Adornment</a></li><li><a href="#beads">Waist beads</a></li><li><a href="#fragrance">Fragrance</a></li><li><a href="#intimates">Intimates</a></li><li><a href="#lounge">Home &amp; Lounge</a></li><li><a href="#gifts">Gifts</a></li></ul></div>
-      <div class="rv d2"><h5>Contact</h5><ul><li><a data-wa="Hi PJs' Beauty Bar!" href="#">WhatsApp: 0813 258 1452</a></li><li><a href="https://instagram.com/pjs_beauty_bar">Instagram: @pjs_beauty_bar</a></li></ul></div>
+      <div class="rv d2"><h5>Customer care</h5><ul><li><a href="help/#how-to-order">How to order</a></li><li><a href="help/#payment">Payment</a></li><li><a href="help/#delivery">Delivery &amp; shipping</a></li><li><a href="help/#returns">Returns &amp; exchanges</a></li><li><a href="help/#size-guide">Size guide</a></li><li><a href="help/#product-care">Product care</a></li><li><a href="help/#faq">FAQs</a></li></ul></div>
+      <div class="rv d3"><h5>Contact</h5><ul><li><a data-wa="Hi PJs' Beauty Bar!" href="#" id="ftWa">WhatsApp: 0813 258 1452</a></li><li><a href="https://instagram.com/pjs_beauty_bar" id="ftIg">Instagram: @pjs_beauty_bar</a></li><li><a href="help/#contact">All contact details</a></li></ul></div>
     </div>
     <p class="sample" id="sampleNote">Product names and prices shown are samples, to be confirmed by PJs' Beauty Bar.</p>
     <div class="legal"><span>&copy; 2026 PJs' Beauty Bar</span><span>Affordable beauty, comfort and personal essentials.</span></div>
@@ -412,7 +413,7 @@ footer{background:var(--bg2);padding:clamp(56px,7vw,96px) 0 28px}
 <script src="products-seed.js"></script>
 <script>
 {
-const WA='2348132581452';
+let WA='2348132581452';
 const waLink=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
@@ -549,6 +550,18 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 addEventListener('resize',onScroll);
 onScroll();
 loadProducts().then(([list,live])=>renderProducts(list,live));
+// Contact details edited in /admin → Customer Care (WhatsApp number used by every button)
+(async()=>{
+  try{
+    const r=await fetch('api/content');if(!r.ok)return;const d=await r.json();const k=d.content?.contact;if(!k)return;
+    if(k.whatsapp&&k.whatsapp.replace(/\D/g,'').length>=10){
+      WA=k.whatsapp.replace(/\D/g,'');bindWa(document);
+      const n=WA.startsWith('234')&&WA.length===13?`0${WA.slice(3,6)} ${WA.slice(6,9)} ${WA.slice(9)}`:'+'+WA;
+      document.getElementById('ftWa').textContent='WhatsApp: '+n;
+    }
+    if(k.instagram){const ig=document.getElementById('ftIg');ig.href='https://instagram.com/'+encodeURIComponent(k.instagram);ig.textContent='Instagram: @'+k.instagram}
+  }catch{}
+})();
 }
 </script>
 </body>
